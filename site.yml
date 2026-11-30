@@ -1,0 +1,39 @@
+---
+- name: Настройка кастомного сайта на Nginx
+  hosts: web
+  become: true
+
+  vars:
+    app_name: "Updated Site"
+    root_dir: "/var/www/my_site"
+    nginx_port: 8081
+
+  tasks:
+    - name: Создание корневого каталога сайта
+      ansible.builtin.file:
+        path: "{{ root_dir }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+
+    - name: Формирование главной HTML-страницы из шаблона
+      ansible.builtin.template:
+        src: "templates/index.html.j2"
+        dest: "{{ root_dir }}/index.html"
+        owner: www-data
+        group: www-data
+        mode: "0644"
+
+    - name: Формирование конфигурации Nginx из шаблона
+      ansible.builtin.template:
+        src: "templates/nginx.conf.j2"
+        dest: "/etc/nginx/conf.d/{{ app_name | lower | replace(' ', '_') }}.conf"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Перечитывание конфигурации Nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: reloaded
