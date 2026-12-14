@@ -13,12 +13,16 @@
             name: nginx
             state: present
             update_cache: yes
+        tags:
+            - package
 
       - name: Ensure Nginx is started and enabled
         ansible.builtin.service:
             name: nginx
             state: started
             enabled: yes
+        tags:
+            - package
 
       - name: Create website root directory
         ansible.builtin.file:
@@ -27,6 +31,8 @@
             owner: www-data
             group: www-data
             mode: '0755'
+        tags:
+            - config
 
       - name: Deploy Nginx configuration
         ansible.builtin.template:
@@ -34,6 +40,8 @@
             dest: /etc/nginx/sites-enabled/default
             mode: '0644'
         notify: Reload nginx config
+        tags:
+            - config
 
       - name: Deploy index.html
         ansible.builtin.template:
@@ -42,6 +50,8 @@
             owner: www-data
             group: www-data
             mode: '0644'
+        tags:
+            - config
 
   handlers:
       - name: Reload nginx config
